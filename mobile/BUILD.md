@@ -133,3 +133,102 @@ Copy this file to your device and install it. This APK includes the JS bundle an
 | Local **debug**     | No           | Yes         | **No** (Metro) | ~140+ MB       |
 
 For “download and test on any device,” use **EAS Build** or a **local release** build. Avoid sharing the debug APK; it will show "Unable to load script" on devices.
+
+---
+
+## iOS App Store build (local, no EAS)
+
+Build and export an App Store IPA on your Mac with Xcode. No Expo/EAS login required.
+
+### Prerequisites
+
+- macOS with **Xcode** installed
+- **CocoaPods**: `brew install cocoapods`
+- **Apple Developer Program** membership ($99/year)
+- Apple ID signed into Xcode (**Xcode → Settings → Accounts**)
+
+### 1. Production environment
+
+`mobile/.env` is already set for production:
+
+```env
+EXPO_PUBLIC_API_BASE=https://naltf.com/mobile/public/api
+APP_ENV=production
+APPLE_TEAM_ID=XXXXXXXXXX   # your 10-character Team ID
+```
+
+Find your Team ID at [developer.apple.com/account](https://developer.apple.com/account) → Membership details.
+
+### 2. Generate native iOS project (one-time / after config changes)
+
+```bash
+cd mobile
+npm run prebuild:ios
+npm run pod:ios
+```
+
+This creates `ios/NASSLibrary.xcworkspace`.
+
+### 3. Build the App Store IPA
+
+```bash
+cd mobile
+npm run build:ipa:local
+```
+
+Outputs:
+
+- **Archive:** `mobile/build/NASSLibrary.xcarchive`
+- **IPA:** `mobile/build/ipa/NASSLibrary.ipa`
+
+### 4. Upload to App Store Connect
+
+**Option A – Transporter (recommended):**
+
+1. Install [Transporter](https://apps.apple.com/app/transporter/id1450874784) from the Mac App Store.
+2. Drag `mobile/build/ipa/NASSLibrary.ipa` into Transporter and deliver.
+
+**Option B – Xcode Organizer:**
+
+```bash
+open ios/NASSLibrary.xcworkspace
+```
+
+1. **Product → Archive** (if not already archived)
+2. **Distribute App → App Store Connect → Upload**
+
+### 5. App Store Connect
+
+Create the app (if needed) with bundle ID **`com.naltf.nasslibrary`** (iOS), then complete:
+
+- Screenshots (6.7" and 6.5" iPhone)
+- Description and keywords
+- **Public privacy policy URL**
+- App Privacy questionnaire
+- Age rating
+- Export compliance: **No** (uses standard HTTPS only)
+
+Release notes: see `RELEASE_NOTES_1.0.3_IOS.txt`.
+
+### Version bumps
+
+Before each upload, increase `ios.buildNumber` in `mobile/app.json`, then re-run `npm run prebuild:ios`.
+
+| Field | File | Example |
+| ----- | ---- | ------- |
+| User-facing version | `app.json` → `version` | `1.0.3` |
+| Build number | `app.json` → `ios.buildNumber` | `2`, `3`, … |
+
+### Troubleshooting
+
+- **"No script URL provided" / `unsanitizedScriptURLString = (null)`** — the app has no embedded JS bundle and Metro is not running.
+  - **Debug in Xcode:** start Metro first: `cd mobile && npm start`, then Run in Xcode.
+  - **Standalone / App Store build:** use the **Release** scheme (Debug skips bundling). Clean build folder (**Product → Clean Build Folder**), then Archive again.
+  - If Release still fails to bundle, run `npm run bundle:ios` and ensure `ios/.xcode.env.local` points to your Node binary (Xcode uses a minimal PATH).
+- **"requires a development team"** — set `APPLE_TEAM_ID` in `.env` and sign into Xcode with your Apple Developer account.
+- **"com.naltf.mobile cannot be registered"** — that bundle ID belongs to another Apple team. This project uses **`com.naltf.nasslibrary`** for iOS (Android stays `com.naltf.mobile`).
+- **"Your team has no devices"** — connect an iPhone via USB and let Xcode register it, or add a device UDID at [developer.apple.com/account](https://developer.apple.com/account) → Devices. Then archive again.
+- **No Apple Distribution certificate** — in Xcode, **Product → Archive** once; Xcode will create the distribution cert and App Store profile automatically on a paid developer account.
+- **No distribution certificate** — Xcode creates one automatically when you archive with automatic signing enabled.
+- **Build fails after plugin changes** — run `npm run prebuild:ios && npm run pod:ios` again.
+- **"The archive did not include a dSYM for the hermes.framework"** — a known Xcode 16+ warning with prebuilt Hermes. This project adds a **Generate Hermes dSYM** build phase via `pod install`. After `npm run prebuild:ios`, run `npm run pod:ios` again, then **Product → Clean Build Folder** and re-archive.

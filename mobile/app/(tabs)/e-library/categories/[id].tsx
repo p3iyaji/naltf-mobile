@@ -14,14 +14,21 @@ import { categoriesApi, resourcesApi } from "@/lib/api/endpoints";
 import type { Category, Resource } from "@/types/api";
 import { theme } from "@/constants/theme";
 import { stripHtml } from "@/lib/utils/text";
+import { BackToSearchBar } from "@/components/BackToSearchBar";
 
 export default function CategoryDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, fromSearch } = useLocalSearchParams<{ id: string; fromSearch?: string | string[] }>();
   const router = useRouter();
   const [category, setCategory] = useState<Category | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  const fromSearchFlag =
+    fromSearch === "1" ||
+    fromSearch === "true" ||
+    (Array.isArray(fromSearch) && (fromSearch[0] === "1" || fromSearch[0] === "true"));
+  const resourceNavExtras = fromSearchFlag ? ({ fromSearch: "1" } as const) : {};
 
   const load = async () => {
     if (!id) return;
@@ -76,6 +83,7 @@ export default function CategoryDetailScreen() {
         />
       }
     >
+      <BackToSearchBar />
       <Text style={styles.title}>{stripHtml(category.name)}</Text>
       {category.description ? (
         <Text style={styles.desc}>{stripHtml(category.description)}</Text>
@@ -89,7 +97,12 @@ export default function CategoryDetailScreen() {
           <TouchableOpacity
             key={r.id}
             style={styles.resourceRow}
-            onPress={() => router.push(`/(tabs)/e-library/resources/${r.id}`)}
+            onPress={() =>
+              router.push({
+                pathname: "/(tabs)/e-library/resources/[id]",
+                params: { id: String(r.id), ...resourceNavExtras },
+              })
+            }
             activeOpacity={0.7}
           >
             <Text style={styles.resourceTitle} numberOfLines={2}>{stripHtml(r.title)}</Text>

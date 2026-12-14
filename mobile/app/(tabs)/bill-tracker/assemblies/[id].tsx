@@ -5,6 +5,7 @@ import { useLocalSearchParams } from "expo-router";
 import { billTrackerApi } from "@/lib/api/endpoints";
 import { theme } from "@/constants/theme";
 import { stripHtml } from "@/lib/utils/text";
+import { BackToSearchBar } from "@/components/BackToSearchBar";
 import type { Assembly } from "@/types/api";
 
 function formatDate(s: string | undefined) {
@@ -62,6 +63,7 @@ export default function AssemblyDetailScreen() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.accent} />}
     >
+      <BackToSearchBar />
       <Text style={styles.title}>{stripHtml(assembly.name)}</Text>
       {assembly.status ? <Text style={styles.status}>{stripHtml(assembly.status)}</Text> : null}
       <Text style={styles.label}>Start date</Text>

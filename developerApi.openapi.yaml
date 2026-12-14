@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: BillTracker Developer API
+  version: 1.0.0
+  description: >
+    Unified API for external developers to fetch public BillTracker data (bills, members, assemblies, etc.)
+    via a single endpoint with API key authentication, rate limiting, and usage tracking.
+servers:
+  - url:https://billtracker.naltf.gov.ng/api/v1
+paths:
+  /data:
+    post:
+      summary: Fetch public resources (bills, members, assemblies)
+      operationId: fetchData
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resources:
+                  type: array
+                  items:
+                    type: string
+                  example: ["bills", "members", "assemblies"]
+                filters:
+                  type: object
+                  additionalProperties: true
+                  example: { "bills": { "status": "Passed" } }
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    properties:
+                      resource_counts:
+                        type: object
+                        additionalProperties:
+                          type: integer
+        "400":
+          description: Invalid request
+        "401":
+          description: Invalid or missing API key
+        "429":
+          description: Rate limit exceeded
+        "500":
+          description: Server error
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API_KEY

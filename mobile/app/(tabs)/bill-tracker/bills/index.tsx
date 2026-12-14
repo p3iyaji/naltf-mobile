@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -16,21 +16,47 @@ import { stripHtml } from "@/lib/utils/text";
 import { getScrollContainerStyle } from "@/constants/screen";
 import type { Bill } from "@/types/api";
 
-const STATUS_OPTIONS = ["All", "Passed", "Awaiting 2nd Reading", "Awaiting 3rd Reading", "Committee", "Withdrawn"];
+const SOURCE_OPTIONS = ["All", "Legislative"] as const;
+const STATUS_OPTIONS = ["All", "Passed", "Awaiting 2nd Reading", "Awaiting Committee Report", "Withdrawn"] as const;
+
+function extractBillsPayload(res: unknown): Bill[] {
+  const r = res as { success?: boolean; data?: unknown; bills?: unknown };
+  if (r && typeof r === "object" && r.success === false) {
+    return [];
+  }
+  const data = r?.data;
+  if (Array.isArray(data)) return data as Bill[];
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    const o = data as Record<string, unknown>;
+    if (Array.isArray(o.bills)) return o.bills as Bill[];
+    if (Array.isArray(o.data)) return o.data as Bill[];
+    const inner = o.data;
+    if (inner && typeof inner === "object" && !Array.isArray(inner)) {
+      const d2 = inner as Record<string, unknown>;
+      if (Array.isArray(d2.bills)) return d2.bills as Bill[];
+    }
+  }
+  if (Array.isArray(r?.bills)) return r.bills as Bill[];
+  return [];
+}
 
 export default function BillsListScreen() {
   const router = useRouter();
   const [bills, setBills] = useState<Bill[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [sourceFilter, setSourceFilter] = useState<(typeof SOURCE_OPTIONS)[number]>("All");
+  const [statusFilter, setStatusFilter] = useState<(typeof STATUS_OPTIONS)[number]>("All");
+  const [filterText, setFilterText] = useState("");
 
   const load = async () => {
     try {
-      const res = statusFilter && statusFilter !== "All"
-        ? await billTrackerApi.billsByStatus(statusFilter)
-        : await billTrackerApi.bills({ limit: 100 });
-      setBills(res.data ?? []);
+      const res = await billTrackerApi.bills({
+        // External billtracker source values are typically lowercase.
+        source: sourceFilter === "All" ? undefined : sourceFilter.toLowerCase(),
+        status: statusFilter === "All" ? undefined : statusFilter,
+      });
+      setBills(extractBillsPayload(res));
     } catch {
       setBills([]);
     } finally {
@@ -41,7 +67,19 @@ export default function BillsListScreen() {
 
   useEffect(() => {
     load();
-  }, [statusFilter]);
+  }, [statusFilter, sourceFilter]);
+
+  const filteredBills = useMemo(() => {
+    const q = filterText.trim().toLowerCase();
+    if (!q) return bills;
+    return bills.filter((b) => {
+      const blob = [b.title, b.number, b.status, b.sponsorName, b.summary]
+        .filter(Boolean)
+        .map((x) => String(x).toLowerCase())
+        .join(" ");
+      return blob.includes(q);
+    });
+  }, [bills, filterText]);
 
   if (loading) {
     return (
@@ -54,31 +92,82 @@ export default function BillsListScreen() {
   return (
     <View style={[styles.container, getScrollContainerStyle()]}>
       <View style={styles.searchWrap}>
-        <SearchBar placeholder="Search bills…" compact />
+        <SearchBar
+          placeholder="Filter bills by title, number…"
+          compact
+          filterQuery={filterText}
+          onFilterQueryChange={setFilterText}
+        />
       </View>
-      <Text style={styles.filterLabel}>Filter by status</Text>
+      <Text style={styles.filterLabel}>Filter by source</Text>
       <View style={styles.chipRow}>
         <FlatList
           horizontal
-          data={STATUS_OPTIONS}
+          data={[...SOURCE_OPTIONS]}
           keyExtractor={(item) => item}
           contentContainerStyle={styles.chips}
           showsHorizontalScrollIndicator={false}
           renderItem={({ item }) => (
             <TouchableOpacity
-              style={[styles.chip, statusFilter === item || (item === "All" && !statusFilter) ? styles.chipActive : null]}
-              onPress={() => setStatusFilter(item === "All" ? null : item)}
+              style={[styles.chip, sourceFilter === item ? styles.chipActive : null]}
+              onPress={() => {
+                if (sourceFilter === item) {
+                  setRefreshing(true);
+                  load();
+                } else {
+                  setSourceFilter(item);
+                  // Source filtering is not consistently supported by the upstream BillTracker,
+                  // so we keep filter state simple: selecting source clears status.
+                  setStatusFilter("All");
+                }
+              }}
             >
-              <Text style={[styles.chipText, statusFilter === item || (item === "All" && !statusFilter) ? styles.chipTextActive : null]} numberOfLines={1}>{item}</Text>
+              <Text style={[styles.chipText, sourceFilter === item ? styles.chipTextActive : null]} numberOfLines={1}>
+                {item}
+              </Text>
             </TouchableOpacity>
           )}
         />
       </View>
+      <Text style={styles.filterLabel}>Filter by status</Text>
+      <View style={styles.chipRow}>
+        <FlatList
+          horizontal
+          data={[...STATUS_OPTIONS]}
+          keyExtractor={(item) => item}
+          contentContainerStyle={styles.chips}
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={[styles.chip, statusFilter === item ? styles.chipActive : null]}
+              onPress={() => {
+                if (statusFilter === item) {
+                  setRefreshing(true);
+                  load();
+                } else {
+                  setStatusFilter(item);
+                  // Keep filter logic simple: selecting status clears source.
+                  setSourceFilter("All");
+                }
+              }}
+            >
+              <Text style={[styles.chipText, statusFilter === item ? styles.chipTextActive : null]} numberOfLines={1}>
+                {item}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+      </View>
+      <Text style={styles.resultsCount}>
+        Showing {filteredBills.length} bill{filteredBills.length === 1 ? "" : "s"}
+        {filterText.trim() ? ` (of ${bills.length})` : ""}
+      </Text>
       <FlatList
-        data={bills}
-        keyExtractor={(item) => item.id}
+        data={filteredBills}
+        keyExtractor={(item, index) => String(item.id ?? item.number ?? index)}
         style={styles.listWrapper}
         contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.accent} />
         }
@@ -119,4 +208,5 @@ const styles = StyleSheet.create({
   itemMeta: { fontSize: 13, color: theme.textMuted, marginTop: 4 },
   itemSponsor: { fontSize: 12, color: theme.placeholder, marginTop: 2 },
   empty: { color: theme.placeholder, textAlign: "center", marginTop: 24 },
+  resultsCount: { color: theme.textMuted, fontSize: 12, paddingHorizontal: 16, marginTop: 4, marginBottom: 8, fontWeight: "600" },
 });

@@ -10,7 +10,6 @@ class NassLibraryService
 {
     protected $baseUrl = 'https://nasslibrary.com/api';
 
-
     /**
      * Register a new user
      */
@@ -18,11 +17,11 @@ class NassLibraryService
     {
         try {
             Log::info('Sending registration request to Nass Library', [
-                'data' => array_merge($data, ['password' => '[HIDDEN]']) // Hide password in logs
+                'data' => array_merge($data, ['password' => '[HIDDEN]']), // Hide password in logs
             ]);
 
             // Ensure phone field is always present
-            if (!isset($data['phone'])) {
+            if (! isset($data['phone'])) {
                 $data['phone'] = '';
             }
 
@@ -30,7 +29,7 @@ class NassLibraryService
 
             Log::info('Registration response from Nass Library', [
                 'status' => $response->status(),
-                'body' => $response->body()
+                'body' => $response->body(),
             ]);
 
             // Check if response is JSON
@@ -46,19 +45,19 @@ class NassLibraryService
                         'data' => [
                             'user' => $jsonResponse['user'] ?? null,
                             'token' => $jsonResponse['access_token'] ?? null,
-                            'token_type' => $jsonResponse['token_type'] ?? 'Bearer'
-                        ]
+                            'token_type' => $jsonResponse['token_type'] ?? 'Bearer',
+                        ],
                     ];
                 } else {
                     // Successful but not JSON - log warning
                     Log::warning('Registration response successful but not JSON', [
-                        'content_type' => $contentType
+                        'content_type' => $contentType,
                     ]);
 
                     return [
                         'success' => false,
                         'message' => 'Invalid response format from server',
-                        'errors' => ['server' => ['The server returned an invalid response']]
+                        'errors' => ['server' => ['The server returned an invalid response']],
                     ];
                 }
             }
@@ -68,10 +67,11 @@ class NassLibraryService
                 case 422:
                     // Validation error
                     $errors = $isJson ? $response->json() : ['error' => 'Validation failed'];
+
                     return [
                         'success' => false,
                         'message' => 'Validation failed',
-                        'errors' => $errors['errors'] ?? $errors
+                        'errors' => $errors['errors'] ?? $errors,
                     ];
 
                 case 500:
@@ -85,31 +85,31 @@ class NassLibraryService
                     ) {
                         $errorMessage = 'Phone number is required';
                     } elseif (preg_match('/<title>(.*?)<\/title>/', $response->body(), $matches)) {
-                        $errorMessage .= ': ' . $matches[1];
+                        $errorMessage .= ': '.$matches[1];
                     }
 
                     return [
                         'success' => false,
                         'message' => $errorMessage,
-                        'errors' => ['phone' => ['Phone number might be required']]
+                        'errors' => ['phone' => ['Phone number might be required']],
                     ];
 
                 default:
                     return [
                         'success' => false,
-                        'message' => 'Registration failed with status: ' . $response->status(),
-                        'errors' => $isJson ? $response->json() : null
+                        'message' => 'Registration failed with status: '.$response->status(),
+                        'errors' => $isJson ? $response->json() : null,
                     ];
             }
         } catch (\Exception $e) {
             Log::error('Registration exception', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return [
                 'success' => false,
-                'message' => 'Registration service unavailable'
+                'message' => 'Registration service unavailable',
             ];
         }
     }
@@ -122,7 +122,7 @@ class NassLibraryService
         try {
             $response = Http::post("{$this->baseUrl}/login", [
                 'email' => $email,
-                'password' => $password
+                'password' => $password,
             ]);
 
             // Check if the request was successful
@@ -135,41 +135,41 @@ class NassLibraryService
                     'data' => [
                         'user' => $jsonResponse['user'] ?? null,
                         'token' => $jsonResponse['access_token'] ?? null,
-                        'token_type' => $jsonResponse['token_type'] ?? 'Bearer'
-                    ]
+                        'token_type' => $jsonResponse['token_type'] ?? 'Bearer',
+                    ],
                 ];
             }
 
             // Handle validation errors (422) - incorrect credentials
             if ($response->status() === 422) {
                 $errors = $response->json();
+
                 return [
                     'success' => false,
                     'message' => 'Invalid credentials',
-                    'errors' => $errors['errors'] ?? $errors
+                    'errors' => $errors['errors'] ?? $errors,
                 ];
             }
 
             // Handle other errors
             Log::warning('Login failed', [
                 'status' => $response->status(),
-                'body' => $response->body()
+                'body' => $response->body(),
             ]);
 
             return [
                 'success' => false,
-                'message' => 'Login failed'
+                'message' => 'Login failed',
             ];
         } catch (\Exception $e) {
             Log::error('Login exception', ['error' => $e->getMessage()]);
 
             return [
                 'success' => false,
-                'message' => 'Login service unavailable'
+                'message' => 'Login service unavailable',
             ];
         }
     }
-
 
     public function refreshToken($token)
     {
@@ -179,19 +179,22 @@ class NassLibraryService
             ])->post("{$this->baseUrl}/token/refresh");
         } catch (\Exception $e) {
             Log::error('Refresh token exception', ['error' => $e->getMessage()]);
+
             return [
                 'success' => false,
-                'message' => 'Refresh token service unavailable'
+                'message' => 'Refresh token service unavailable',
             ];
         }
         if ($response->successful()) {
             $jsonResponse = $response->json();
+
             return [
                 'success' => true,
-                'data' => $jsonResponse
+                'data' => $jsonResponse,
             ];
         }
     }
+
     /**
      * Get user profile - FIXED to match actual API response
      */
@@ -200,7 +203,7 @@ class NassLibraryService
         try {
             $response = Http::withHeaders([
                 'Authorization' => "Bearer {$token}",
-                'Accept' => 'application/json'
+                'Accept' => 'application/json',
             ])->get("{$this->baseUrl}/user");
 
             if ($response->successful()) {
@@ -209,7 +212,7 @@ class NassLibraryService
                 // The API returns { "user": { ... } }
                 return [
                     'success' => true,
-                    'data' => $jsonResponse['user'] ?? $jsonResponse
+                    'data' => $jsonResponse['user'] ?? $jsonResponse,
                 ];
             }
 
@@ -217,19 +220,20 @@ class NassLibraryService
             if ($response->status() === 401) {
                 return [
                     'success' => false,
-                    'message' => 'Invalid or expired token'
+                    'message' => 'Invalid or expired token',
                 ];
             }
 
             return [
                 'success' => false,
-                'message' => 'Failed to fetch profile'
+                'message' => 'Failed to fetch profile',
             ];
         } catch (\Exception $e) {
             Log::error('Get profile exception', ['error' => $e->getMessage()]);
+
             return [
                 'success' => false,
-                'message' => 'Profile service unavailable'
+                'message' => 'Profile service unavailable',
             ];
         }
     }
@@ -241,18 +245,19 @@ class NassLibraryService
     {
         try {
             $response = Http::withHeaders([
-                'Authorization' => "Bearer {$token}"
+                'Authorization' => "Bearer {$token}",
             ])->post("{$this->baseUrl}/logout");
 
             return [
                 'success' => $response->successful(),
-                'message' => $response->successful() ? 'Logged out successfully' : 'Logout failed'
+                'message' => $response->successful() ? 'Logged out successfully' : 'Logout failed',
             ];
         } catch (\Exception $e) {
             Log::error('Logout exception', ['error' => $e->getMessage()]);
+
             return [
                 'success' => false,
-                'message' => 'Logout service unavailable'
+                'message' => 'Logout service unavailable',
             ];
         }
     }
@@ -264,7 +269,7 @@ class NassLibraryService
     {
         try {
             $response = Http::withHeaders([
-                'Authorization' => "Bearer {$token}"
+                'Authorization' => "Bearer {$token}",
             ])->put("{$this->baseUrl}/updateprofile", $data);
 
             if ($response->successful()) {
@@ -274,23 +279,25 @@ class NassLibraryService
                     'success' => true,
                     'data' => [
                         'user' => $jsonResponse['user'] ?? null,
-                        'message' => $jsonResponse['message'] ?? 'Profile updated'
-                    ]
+                        'message' => $jsonResponse['message'] ?? 'Profile updated',
+                    ],
                 ];
             }
 
             return [
                 'success' => false,
-                'message' => $response->json()['message'] ?? 'Profile update failed'
+                'message' => $response->json()['message'] ?? 'Profile update failed',
             ];
         } catch (\Exception $e) {
             Log::error('Profile update exception', ['error' => $e->getMessage()]);
+
             return [
                 'success' => false,
-                'message' => 'Profile update service unavailable'
+                'message' => 'Profile update service unavailable',
             ];
         }
     }
+
     // Get all categories from the Nass Library API
     public function getCategories()
     {
@@ -303,6 +310,52 @@ class NassLibraryService
 
             return [];
         });
+    }
+
+    /**
+     * Delete user account from Nass Library API
+     *
+     * @param  string  $token
+     * @return array
+     */
+    public function deleteAccount($token, array $data = [])
+    {
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer '.$token,
+                'Accept' => 'application/json',
+            ])->delete($this->baseUrl.'/account', $data);
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'status' => $response->status(),
+                    'message' => $response->json('message') ?? 'Account deleted successfully',
+                ];
+            }
+
+            Log::warning('Nass Library account deletion rejected', [
+                'status' => $response->status(),
+            ]);
+            $payload = $response->json();
+
+            return [
+                'success' => false,
+                'status' => $response->status(),
+                'message' => is_array($payload) ? ($payload['message'] ?? 'Account deletion failed') : 'Account deletion failed',
+                'errors' => is_array($payload) ? ($payload['errors'] ?? null) : null,
+            ];
+        } catch (\Exception $e) {
+            Log::error('Nass Library account deletion request failed', [
+                'exception' => $e::class,
+            ]);
+
+            return [
+                'success' => false,
+                'status' => 503,
+                'message' => 'Account deletion service is temporarily unavailable. Please try again.',
+            ];
+        }
     }
 
     // Get specific category by ID
@@ -347,19 +400,19 @@ class NassLibraryService
 
             Log::info('Fetching resources with auth', [
                 'url' => $url,
-                'token_present' => !is_null($token),
-                'token_preview' => $token ? substr($token, 0, 10) . '...' : null
+                'token_present' => ! is_null($token),
+                'token_preview' => $token ? substr($token, 0, 10).'...' : null,
             ]);
 
             // Build the request with proper headers
             $http = Http::withHeaders([
                 'Accept' => 'application/json',
-                'Content-Type' => 'application/json'
+                'Content-Type' => 'application/json',
             ]);
 
             if ($token) {
                 $http = $http->withHeaders([
-                    'Authorization' => "Bearer {$token}"
+                    'Authorization' => "Bearer {$token}",
                 ]);
                 Log::info('Added Authorization header');
             }
@@ -368,7 +421,7 @@ class NassLibraryService
 
             Log::info('Resources with auth response', [
                 'status' => $response->status(),
-                'has_file_in_first_item' => $this->checkFirstItemForFile($response->json())
+                'has_file_in_first_item' => $this->checkFirstItemForFile($response->json()),
             ]);
 
             if ($response->successful()) {
@@ -381,7 +434,7 @@ class NassLibraryService
                         'id' => $firstResource['id'] ?? null,
                         'title' => $firstResource['title'] ?? null,
                         'has_file' => isset($firstResource['file']),
-                        'file_keys' => array_keys($firstResource)
+                        'file_keys' => array_keys($firstResource),
                     ]);
                 }
 
@@ -391,15 +444,16 @@ class NassLibraryService
             // Log error response
             Log::warning('Resources with auth failed', [
                 'status' => $response->status(),
-                'body' => $response->body()
+                'body' => $response->body(),
             ]);
 
             return [];
         } catch (\Exception $e) {
             Log::error('Get resources with auth exception', [
                 'error' => $e->getMessage(),
-                'token_present' => !is_null($token)
+                'token_present' => ! is_null($token),
             ]);
+
             return [];
         }
     }
@@ -409,11 +463,12 @@ class NassLibraryService
      */
     private function checkFirstItemForFile($jsonResponse)
     {
-        if (!$jsonResponse || !isset($jsonResponse['data']) || empty($jsonResponse['data'])) {
+        if (! $jsonResponse || ! isset($jsonResponse['data']) || empty($jsonResponse['data'])) {
             return 'no_data';
         }
 
         $firstItem = $jsonResponse['data'][0];
+
         return isset($firstItem['file']) ? 'yes' : 'no';
     }
 
@@ -425,17 +480,17 @@ class NassLibraryService
         try {
             Log::info('Fetching single resource with auth', [
                 'resource_id' => $id,
-                'token_present' => !is_null($token)
+                'token_present' => ! is_null($token),
             ]);
 
             $http = Http::withHeaders([
                 'Accept' => 'application/json',
-                'Content-Type' => 'application/json'
+                'Content-Type' => 'application/json',
             ]);
 
             if ($token) {
                 $http = $http->withHeaders([
-                    'Authorization' => "Bearer {$token}"
+                    'Authorization' => "Bearer {$token}",
                 ]);
             }
 
@@ -450,7 +505,7 @@ class NassLibraryService
                     Log::info('Single resource fetched', [
                         'id' => $id,
                         'has_file' => isset($resource['file']),
-                        'file_url' => $resource['file'] ?? null
+                        'file_url' => $resource['file'] ?? null,
                     ]);
                 }
 
@@ -459,28 +514,31 @@ class NassLibraryService
 
             Log::warning('Get resource with auth failed', [
                 'resource_id' => $id,
-                'status' => $response->status()
+                'status' => $response->status(),
             ]);
 
             return [];
         } catch (\Exception $e) {
             Log::error('Get resource with auth exception', [
                 'resource_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
+
     public function getResourceFile($resourceId, $token)
     {
         try {
             $response = Http::withHeaders([
                 'Authorization' => "Bearer {$token}",
-                'Accept' => 'application/json'
+                'Accept' => 'application/json',
             ])->get("{$this->baseUrl}/resources/{$resourceId}/file");
 
             if ($response->successful()) {
                 $jsonResponse = $response->json();
+
                 return $jsonResponse['file_url'] ?? $jsonResponse['url'] ?? null;
             }
 
@@ -488,8 +546,9 @@ class NassLibraryService
         } catch (\Exception $e) {
             Log::error('Get resource file exception', [
                 'resource_id' => $resourceId,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }
@@ -505,8 +564,6 @@ class NassLibraryService
 
         return [];
     }
-
-
 
     // Get Faqs
     public function getFaqs()
@@ -532,6 +589,7 @@ class NassLibraryService
 
         return [];
     }
+
     // Get member's resources (requires token)
     public function getMemberResources($token)
     {
@@ -558,5 +616,68 @@ class NassLibraryService
         }
 
         return [];
+    }
+
+    /**
+     * Add a resource to the member's reading list (upstream attachmember).
+     *
+     * @return array{success: bool, data?: mixed, message?: string, http_status?: int}
+     */
+    public function attachMember($token, $id): array
+    {
+        // Upstream Nass API registers these routes as GET (not POST).
+        $response = Http::withHeaders([
+            'Authorization' => "Bearer {$token}",
+            'Accept' => 'application/json',
+        ])->get("{$this->baseUrl}/attachmember/{$id}");
+
+        if ($response->successful()) {
+            return [
+                'success' => true,
+                'data' => $response->json()['data'] ?? [],
+            ];
+        }
+
+        $json = $response->json();
+        $msg = is_array($json) && isset($json['message']) && is_string($json['message'])
+            ? $json['message']
+            : 'Could not add resource to reading list';
+
+        return [
+            'success' => false,
+            'message' => $msg,
+            'http_status' => $response->status(),
+        ];
+    }
+
+    /**
+     * Remove a resource from the member's reading list (upstream detachmember).
+     *
+     * @return array{success: bool, data?: mixed, message?: string, http_status?: int}
+     */
+    public function detachMember($token, $id): array
+    {
+        $response = Http::withHeaders([
+            'Authorization' => "Bearer {$token}",
+            'Accept' => 'application/json',
+        ])->get("{$this->baseUrl}/detachmember/{$id}");
+
+        if ($response->successful()) {
+            return [
+                'success' => true,
+                'data' => $response->json()['data'] ?? [],
+            ];
+        }
+
+        $json = $response->json();
+        $msg = is_array($json) && isset($json['message']) && is_string($json['message'])
+            ? $json['message']
+            : 'Could not remove resource from reading list';
+
+        return [
+            'success' => false,
+            'message' => $msg,
+            'http_status' => $response->status(),
+        ];
     }
 }

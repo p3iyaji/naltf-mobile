@@ -11,9 +11,9 @@
 
 1. In the `mobile` folder, copy `.env.example` to `.env`.
 2. Set `EXPO_PUBLIC_API_BASE` to your API base URL (no trailing slash), e.g.:
-   - Local: `http://localhost:8000/api`
-   - Android emulator: `http://10.0.2.2:8000/api`
-   - Staging/Production: `https://your-api.com/api`
+    - Local: `http://localhost:8000/api`
+    - Android emulator: `http://10.0.2.2:8000/api`
+    - Staging/Production: `https://your-api.com/api`
 
 For **EAS Build**, set secrets so builds use the correct API URL:
 
@@ -36,39 +36,42 @@ Or set per-profile in `eas.json` under `build.<profile>.env.EXPO_PUBLIC_API_BASE
 
 ## Build profiles (EAS)
 
-| Profile      | Use case              | Android output | iOS               |
-|--------------|------------------------|----------------|-------------------|
-| `preview`    | QA / testers; install on devices | **APK** | Ad hoc / internal |
-| `production` | Store submission      | AAB            | App Store         |
+| Profile      | Use case                         | Android output | iOS               |
+| ------------ | -------------------------------- | -------------- | ----------------- |
+| `preview`    | QA / testers; install on devices | **APK**        | Ad hoc / internal |
+| `production` | Store submission                 | AAB            | App Store         |
 
 ## Building installable APKs for testing
 
 1. **One-time:** Link the project to EAS (if not already):
-   ```bash
-   cd mobile
-   eas build:configure
-   ```
+
+    ```bash
+    cd mobile
+    eas build:configure
+    ```
 
 2. **Build Android APK (preview – for test devices):**
-   ```bash
-   eas build --platform android --profile preview
-   ```
+
+    ```bash
+    eas build --platform android --profile preview
+    ```
 
 3. When the build finishes, EAS shows a link to **download the APK**. Install on devices:
-   - Download the APK on the device (or transfer from the build page).
-   - Enable “Install from unknown sources” if required.
-   - Open the APK and install.
+    - Download the APK on the device (or transfer from the build page).
+    - Enable “Install from unknown sources” if required.
+    - Open the APK and install.
 
 4. **Optional – build for iOS (preview):**  
    Internal distribution build; testers need to be registered (e.g. ad hoc):
-   ```bash
-   eas build --platform ios --profile preview
-   ```
+
+    ```bash
+    eas build --platform ios --profile preview
+    ```
 
 5. **Both platforms:**
-   ```bash
-   eas build --platform all --profile preview
-   ```
+    ```bash
+    eas build --platform all --profile preview
+    ```
 
 Use **production** only when submitting to stores:
 
@@ -101,3 +104,9 @@ eas build --platform ios --profile production
 
 - **Login/signup errors not shown:**  
   Ensure the API returns validation errors in the expected format (e.g. `errors` object or `message`); the app shows the first validation message or `message` in an alert.
+
+- **Admin path to manage ads events and lib_registrations**  
+  http://10.188.195.86:8000/api
+  ADMIN_EMAIL=admin@example.com
+  ADMIN_PASSWORD=password
+  ADMIN_NAME=Admin

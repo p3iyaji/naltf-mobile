@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\API\WordPress;
+namespace App\Http\Controllers\API\Wordpress;
 
 use App\Http\Controllers\Controller;
 use App\Services\WordPressService;

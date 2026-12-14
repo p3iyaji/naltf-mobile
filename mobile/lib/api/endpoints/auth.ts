@@ -34,4 +34,12 @@ export const authApi = {
     password?: string;
     password_confirmation?: string;
   }) => api.put<ApiResponse<User>>("/profile", body),
+
+  deleteAccount: (password: string) =>
+    api.delete<ApiResponse>("/account", {
+      body: JSON.stringify({
+        password,
+        password_confirmation: password,
+      }),
+    }),
 };

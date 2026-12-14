@@ -1,14 +1,37 @@
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/theme";
 import { SearchBar } from "@/components/SearchBar";
 
 const items = [
+  {
+    title: "Visit the library",
+    subtitle: "Register for a physical visit at the library",
+    icon: "library-visit" as const,
+    route: "/(tabs)/e-library/library-visit",
+  },
   { title: "Search", subtitle: "Search across E-Library and more", icon: "search" as const, route: "/(tabs)/search" },
   { title: "FAQs", subtitle: "Frequently asked questions", icon: "help-circle" as const, route: "/(tabs)/faqs" },
+  { title: "Privacy Policy", subtitle: "How we collect and use your data", icon: "privacy" as const, route: "/(tabs)/privacy" },
   { title: "Profile", subtitle: "Account and settings", icon: "person" as const, route: "/(tabs)/profile" },
 ];
+
+function emojiForIconName(name: string): string {
+  switch (name) {
+    case "search":
+      return "S";
+    case "help-circle":
+      return "F";
+    case "person":
+      return "P";
+    case "privacy":
+      return "I";
+    case "library-visit":
+      return "V";
+    default:
+      return "?";
+  }
+}
 
 export default function MoreScreen() {
   const router = useRouter();
@@ -24,7 +47,7 @@ export default function MoreScreen() {
         <SearchBar />
       </View>
       <Text style={styles.title}>More</Text>
-      <Text style={styles.subtitle}>Search, FAQs, and your profile</Text>
+      <Text style={styles.subtitle}>Library visits, search, FAQs, privacy, and your profile</Text>
       {items.map((item) => (
         <TouchableOpacity
           key={item.route}
@@ -33,13 +56,13 @@ export default function MoreScreen() {
           activeOpacity={0.8}
         >
           <View style={styles.iconWrap}>
-            <Ionicons name={item.icon} size={24} color={theme.primary} />
+            <Text style={styles.iconEmoji}>{emojiForIconName(item.icon)}</Text>
           </View>
           <View style={styles.cardText}>
             <Text style={styles.cardTitle}>{item.title}</Text>
             <Text style={styles.cardDesc}>{item.subtitle}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={22} color={theme.placeholder} />
+          <Text style={styles.chevron}>›</Text>
         </TouchableOpacity>
       ))}
     </ScrollView>
@@ -71,7 +94,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 14,
   },
+  iconEmoji: { fontSize: 22 },
   cardText: { flex: 1 },
   cardTitle: { fontSize: 17, fontWeight: "600", color: theme.text },
   cardDesc: { fontSize: 13, color: theme.textMuted, marginTop: 2 },
+  chevron: { fontSize: 24, color: theme.placeholder, fontWeight: "300" },
 });

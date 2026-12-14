@@ -13,6 +13,7 @@ export default function ResourcesLayout() {
     >
       <Stack.Screen name="index" options={{ title: "Resources" }} />
       <Stack.Screen name="[id]" options={{ title: "Resource" }} />
+      <Stack.Screen name="preview" options={{ title: "Preview" }} />
     </Stack>
   );
 }

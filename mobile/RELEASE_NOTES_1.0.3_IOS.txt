@@ -1,0 +1,20 @@
+NASS Library 1.0.3 (build 2)
+
+What's New
+- Improved app performance and smaller download size with release optimizations.
+- Browse and register for upcoming NASS events directly in the app.
+- Register for physical library visits and browse available materials.
+- Enhanced home screen with featured news, ads, and events.
+- Improved search across the e-library, bill tracker, and news.
+- Updated app icon, splash screen, and visual polish.
+- Added in-app privacy policy and general stability fixes.
+
+App Store Connect upload
+- Archive: mobile/build/NASSLibrary.xcarchive
+- IPA: mobile/build/ipa/NASSLibrary.ipa
+
+Short version (for App Store Connect "What's New" field)
+- Performance improvements and a smaller app size.
+- Event and physical library visit registration.
+- Enhanced home screen, search, and updated design.
+- Stability fixes and in-app privacy policy.

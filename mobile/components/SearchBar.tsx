@@ -1,25 +1,58 @@
 import { useState } from "react";
-import { View, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Keyboard } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/theme";
+
+export type SearchNavigateScope = "global" | "library" | "billtracker";
 
 type Props = {
   /** Optional placeholder override */
   placeholder?: string;
   /** Optional compact style (e.g. smaller height) */
   compact?: boolean;
+  /**
+   * Tab context for advanced search: Latest News = global (all sections),
+   * E-Library / Bill Tracker hubs = scoped.
+   */
+  navigateScope?: SearchNavigateScope;
+  /**
+   * Local list filtering: no navigation. Parent owns the query string.
+   */
+  filterQuery?: string;
+  onFilterQueryChange?: (text: string) => void;
+  /** Called when return / search button is pressed in local filter mode (trimmed query). */
+  onFilterSubmit?: (trimmedQuery: string) => void;
 };
 
-export function SearchBar({ placeholder = "Search E-Library, FAQs…", compact }: Props) {
+export function SearchBar({
+  placeholder = "Search E-Library, FAQs…",
+  compact,
+  navigateScope = "global",
+  filterQuery,
+  onFilterQueryChange,
+  onFilterSubmit,
+}: Props) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  const [internalQuery, setInternalQuery] = useState("");
+  const isLocalFilter = onFilterQueryChange != null;
+  const query = isLocalFilter ? (filterQuery ?? "") : internalQuery;
+  const setQuery = isLocalFilter ? onFilterQueryChange : setInternalQuery;
+  const safePlaceholder = String(placeholder);
+  const searchEmoji = "S";
 
   const handleSubmit = () => {
+    if (isLocalFilter) {
+      onFilterSubmit?.(query.trim());
+      Keyboard.dismiss();
+      return;
+    }
     const q = query.trim();
     router.push({
       pathname: "/(tabs)/search",
-      params: q ? { q } : {},
+      params: {
+        ...(q ? { q } : {}),
+        ...(navigateScope !== "global" ? { scope: navigateScope } : {}),
+      },
     });
   };
 
@@ -27,7 +60,7 @@ export function SearchBar({ placeholder = "Search E-Library, FAQs…", compact }
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <TextInput
         style={[styles.input, compact && styles.inputCompact]}
-        placeholder={placeholder}
+        placeholder={safePlaceholder}
         placeholderTextColor={theme.placeholder}
         value={query}
         onChangeText={setQuery}
@@ -35,7 +68,15 @@ export function SearchBar({ placeholder = "Search E-Library, FAQs…", compact }
         returnKeyType="search"
       />
       <TouchableOpacity style={[styles.btn, compact && styles.btnCompact]} onPress={handleSubmit}>
-        <Ionicons name="search" size={compact ? 18 : 22} color={theme.primaryContrast} />
+        <Text
+          style={{
+            color: theme.primaryContrast,
+            fontSize: compact ? 18 : 22,
+            lineHeight: 22,
+          }}
+        >
+          {searchEmoji}
+        </Text>
       </TouchableOpacity>
     </View>
   );

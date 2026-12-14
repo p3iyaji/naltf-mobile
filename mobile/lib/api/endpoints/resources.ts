@@ -13,4 +13,10 @@ export const resourcesApi = {
 
   readingList: () =>
     api.get<ApiResponse<Resource[]>>("/my-reading-list"),
+
+  addToReadingList: (id: number | string) =>
+    api.post<ApiResponse<unknown>>(`/resources/${id}/reading-list`, {}),
+
+  removeFromReadingList: (id: number | string) =>
+    api.delete<ApiResponse<unknown>>(`/resources/${id}/reading-list`),
 };

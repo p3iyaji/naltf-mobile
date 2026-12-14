@@ -1,5 +1,5 @@
 /**
- * App theme: light brown and white (bright).
+ * App theme: NASS Library burgundy and warm off-white.
  * Single fixed theme (no dark/light mode toggle).
  */
 export const theme = {
@@ -7,12 +7,12 @@ export const theme = {
   background: "#faf7f2",
   /** Cards, surfaces, inputs (white) */
   surface: "#ffffff",
-  /** Borders, dividers (light brown) */
-  border: "#e8dcc8",
-  /** Primary accent – buttons, links, icons (dark gold brown) */
-  primary: "#7d5a0f",
+  /** Borders, dividers */
+  border: "#e8d4d4",
+  /** Primary accent – buttons, links, icons */
+  primary: "#6b0000",
   /** Primary pressed / darker */
-  primaryDark: "#6b4a0a",
+  primaryDark: "#520000",
   /** Primary text (dark brown) */
   text: "#2c1810",
   /** Secondary/muted text (medium brown) */
@@ -24,5 +24,5 @@ export const theme = {
   /** Destructive (e.g. logout text) */
   destructive: "#c44c38",
   /** Loading spinner, active states */
-  accent: "#7d5a0f",
+  accent: "#6b0000",
 } as const;

@@ -6,15 +6,16 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
-  Image,
   useWindowDimensions,
 } from "react-native";
+import { RemoteImage } from "@/components/RemoteImage";
 import { getScrollContainerStyle } from "@/constants/screen";
 import { useLocalSearchParams } from "expo-router";
 import { newsApi } from "@/lib/api/endpoints";
 import { theme } from "@/constants/theme";
 import { getImageUrl } from "@/constants/env";
 import { stripHtml } from "@/lib/utils/text";
+import { BackToSearchBar } from "@/components/BackToSearchBar";
 import type { NewsPost } from "@/types/api";
 
 function formatDate(s: string | undefined) {
@@ -75,11 +76,14 @@ export default function NewsDetailScreen() {
         <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.accent} />
       }
     >
+      <BackToSearchBar />
       {getImageUrl(post.featured_image) ? (
-        <Image
-          source={{ uri: getImageUrl(post.featured_image)! }}
+        <RemoteImage
+          uri={getImageUrl(post.featured_image)!}
+          width={width}
           style={[styles.image, { width }]}
-          resizeMode="cover"
+          contentFit="cover"
+          contentPosition="top"
         />
       ) : null}
       <View style={styles.body}>
@@ -101,7 +105,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.background },
   content: { paddingBottom: 40 },
   centered: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: theme.background },
-  image: { height: 220, backgroundColor: theme.border },
+  image: { aspectRatio: 16 / 9, backgroundColor: theme.border },
   body: { padding: 20 },
   date: { fontSize: 13, color: theme.textMuted, marginBottom: 8 },
   title: { fontSize: 22, fontWeight: "700", color: theme.text, marginBottom: 8 },

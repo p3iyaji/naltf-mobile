@@ -2,9 +2,9 @@ import "react-native-gesture-handler";
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
-import { useFonts } from "expo-font";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAuthStore } from "@/store/useAuthStore";
 import * as SplashScreen from "expo-splash-screen";
 
@@ -15,9 +15,6 @@ if (Platform.OS !== "web") {
 export default function RootLayout() {
   const hydrate = useAuthStore((s) => s.hydrate);
   const isHydrated = useAuthStore((s) => s.isHydrated);
-
-  // Load icon font in background; do not block app open (or splash never hides on some devices)
-  useFonts({ ...Ionicons.font });
 
   useEffect(() => {
     hydrate();
@@ -31,11 +28,16 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
+      <SafeAreaProvider>
+        {/* Light UI: dark status-bar icons. With edge-to-edge enabled, bar backgrounds
+            are transparent; use safe-area padding in screens instead of bar colors. */}
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </Stack>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

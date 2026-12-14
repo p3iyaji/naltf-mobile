@@ -128,6 +128,74 @@ class ResourceController extends Controller
     }
 
     /**
+     * Add a resource to the authenticated member's reading list.
+     */
+    public function attachReadingList(Request $request, string $id)
+    {
+        $token = $request->bearerToken();
+
+        if (!$token) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Authentication required',
+            ], 401);
+        }
+
+        $result = $this->nassService->attachMember($token, $id);
+
+        if (empty($result['success'])) {
+            $status = (int) ($result['http_status'] ?? 502);
+            if ($status < 400 || $status > 599) {
+                $status = 502;
+            }
+
+            return response()->json([
+                'status' => false,
+                'message' => $result['message'] ?? 'Could not add resource to reading list',
+            ], $status);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $result['data'] ?? [],
+        ]);
+    }
+
+    /**
+     * Remove a resource from the authenticated member's reading list.
+     */
+    public function detachReadingList(Request $request, string $id)
+    {
+        $token = $request->bearerToken();
+
+        if (!$token) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Authentication required',
+            ], 401);
+        }
+
+        $result = $this->nassService->detachMember($token, $id);
+
+        if (empty($result['success'])) {
+            $status = (int) ($result['http_status'] ?? 502);
+            if ($status < 400 || $status > 599) {
+                $status = 502;
+            }
+
+            return response()->json([
+                'status' => false,
+                'message' => $result['message'] ?? 'Could not remove resource from reading list',
+            ], $status);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $result['data'] ?? [],
+        ]);
+    }
+
+    /**
      * Get resource file URL (requires authentication for restricted resources)
      */
     public function getFile(Request $request, $id)

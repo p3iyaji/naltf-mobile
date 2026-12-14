@@ -18,9 +18,11 @@ build
 # Native Android / iOS build outputs (if android/ or ios/ are generated)
 android/.gradle
 android/local.properties
+android/gradle.properties
 android/app/build
 android/build
 ios/build
+ios/.xcode.env.local
 
 # APK / AAB / IPA artifacts (downloaded or locally built)
 **/*.apk

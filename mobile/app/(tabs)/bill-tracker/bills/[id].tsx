@@ -5,6 +5,7 @@ import { useLocalSearchParams } from "expo-router";
 import { billTrackerApi } from "@/lib/api/endpoints";
 import { theme } from "@/constants/theme";
 import { stripHtml } from "@/lib/utils/text";
+import { BackToSearchBar } from "@/components/BackToSearchBar";
 import type { Bill } from "@/types/api";
 
 function formatDate(s: string | undefined) {
@@ -62,6 +63,7 @@ export default function BillDetailScreen() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.accent} />}
     >
+      <BackToSearchBar />
       {bill.number ? <Text style={styles.number}>{stripHtml(bill.number)}</Text> : null}
       <Text style={styles.title}>{stripHtml(bill.title)}</Text>
       {bill.status ? <Text style={styles.status}>{stripHtml(bill.status)}</Text> : null}

@@ -1,0 +1,20 @@
+NASS Library 1.0.3 (version code 4)
+
+What's New
+- Improved app performance and smaller download size with release optimizations.
+- Browse and register for upcoming NASS events directly in the app.
+- Register for physical library visits and browse available materials.
+- Enhanced home screen with featured news, ads, and events.
+- Improved search across the e-library, bill tracker, and news.
+- Updated app icon, splash screen, and visual polish.
+- Added in-app privacy policy and general stability fixes.
+
+Play Console upload
+- App bundle: mobile/android/app/build/outputs/bundle/release/app-release.aab
+- Deobfuscation file: mobile/android/app/build/outputs/mapping/release/mapping.txt
+
+Short version (for Play Console "Release notes" field)
+- Performance improvements and a smaller app size.
+- Event and physical library visit registration.
+- Enhanced home screen, search, and updated design.
+- Stability fixes and in-app privacy policy.

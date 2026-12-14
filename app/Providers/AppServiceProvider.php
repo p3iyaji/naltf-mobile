@@ -2,10 +2,11 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Auth;
-use App\Services\NassLibraryService;
 use App\Auth\Providers\NassUserProvider;
+use App\Services\NassLibraryService;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +23,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Paginator::useTailwind();
+
         Auth::provider('nass', function ($app, array $config) {
             return new NassUserProvider($app->make(NassLibraryService::class));
         });

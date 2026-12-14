@@ -9,7 +9,6 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import { getScrollContainerStyle } from "@/constants/screen";
 import { useRouter } from "expo-router";
 import { getToken } from "@/store/auth";
 import { resourcesApi } from "@/lib/api/endpoints";
@@ -33,7 +32,7 @@ export default function ReadingListScreen() {
       }
       const res = await resourcesApi.readingList();
       setResources((res.data as Resource[]) ?? []);
-    } catch (e) {
+    } catch {
       setResources([]);
       Alert.alert(
         "Error",
@@ -57,19 +56,26 @@ export default function ReadingListScreen() {
     );
   }
 
-  return (
-    <View style={[styles.container, getScrollContainerStyle()]}>
+  const listHeader = (
+    <View>
       <View style={styles.searchWrap}>
-        <SearchBar placeholder="Search E-Library, FAQs…" compact />
+        <SearchBar placeholder="Search E-Library, FAQs…" compact navigateScope="library" />
       </View>
       <Text style={styles.subtitle}>
-        Resources you've saved. Sign in to see your list.
+        Resources you've saved.
       </Text>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
       <FlatList
         data={resources}
         keyExtractor={(item) => String(item.id)}
         style={styles.listWrapper}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={listHeader}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -105,20 +111,23 @@ export default function ReadingListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.background },
   listWrapper: { flex: 1 },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+    flexGrow: 1,
+  },
   centered: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: theme.background,
   },
-  searchWrap: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  searchWrap: { paddingTop: 16, paddingBottom: 8 },
   subtitle: {
     fontSize: 14,
     color: theme.textMuted,
-    padding: 16,
-    paddingBottom: 0,
+    paddingBottom: 8,
   },
-  list: { padding: 16, paddingBottom: 32 },
   item: {
     padding: 16,
     backgroundColor: theme.surface,

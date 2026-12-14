@@ -116,6 +116,38 @@ export interface Assembly {
   status?: string;
 }
 
+/** Promotional ad (managed in admin dashboard) */
+export interface AppPromoAd {
+  id: number;
+  title: string;
+  body?: string | null;
+  image_url?: string | null;
+  link_url?: string | null;
+  sort_order?: number;
+  is_active?: boolean;
+  starts_at?: string | null;
+  ends_at?: string | null;
+}
+
+/** Upcoming event (managed in admin dashboard) */
+export interface AppUpcomingEvent {
+  id: number;
+  title: string;
+  description?: string | null;
+  image_url?: string | null;
+  location?: string | null;
+  event_starts_at: string;
+  event_ends_at?: string | null;
+  link_url?: string | null;
+  sort_order?: number;
+  is_active?: boolean;
+}
+
+/** IDs of upcoming events the current user has registered for (from my-registrations API). */
+export interface MyEventRegistrationsPayload {
+  event_ids: number[];
+}
+
 /** News (WordPress post) */
 export interface NewsPost {
   id: number;
@@ -149,6 +181,50 @@ export interface SearchResults {
   };
 }
 
+/** Embedded biblio when requesting `x-koha-embed: biblio` on public items. */
+export interface PhysicalLibraryBiblio {
+  biblio_id?: number;
+  title?: string | null;
+  subtitle?: string | null;
+  author?: string | null;
+  publisher?: string | null;
+  publication_place?: string | null;
+  publication_year?: number | null;
+  copyright_date?: number | null;
+  isbn?: string | null;
+  issn?: string | null;
+  pages?: string | null;
+  series_title?: string | null;
+  edition_statement?: string | null;
+  medium?: string | null;
+  abstract?: string | null;
+  notes?: string | null;
+}
+
+/** Physical library catalog item (Koha / public items API). */
+export interface PhysicalLibraryCatalogItem {
+  item_id?: number;
+  biblio_id?: number;
+  biblio?: PhysicalLibraryBiblio | null;
+  callnumber?: string | null;
+  external_id?: string | null;
+  copy_number?: string | null;
+  item_type_id?: string | null;
+  effective_item_type_id?: string | null;
+  holding_library_id?: string | null;
+  home_library_id?: string | null;
+  location?: string | null;
+  acquisition_date?: string | null;
+  public_notes?: string | null;
+  checked_out_date?: string | null;
+}
+
+export interface SearchFiltersApplied {
+  year: number | null;
+  month: number | null;
+  category_id: number | null;
+}
+
 export interface SearchResponse {
   success: boolean;
   query: string;
@@ -156,4 +232,5 @@ export interface SearchResponse {
   results: SearchResults;
   total_count: number;
   counts?: Record<string, number>;
+  filters?: SearchFiltersApplied;
 }

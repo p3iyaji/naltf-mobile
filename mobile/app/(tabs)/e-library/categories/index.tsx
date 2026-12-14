@@ -55,7 +55,7 @@ export default function CategoriesListScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
         <View style={styles.searchWrap}>
-          <SearchBar placeholder="Search categories, resources, FAQs…" compact />
+          <SearchBar placeholder="Search categories, resources, FAQs…" compact navigateScope="library" />
         </View>
       }
       refreshControl={

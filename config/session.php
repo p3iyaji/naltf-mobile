@@ -214,4 +214,20 @@ return [
 
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Session Serialization
+    |--------------------------------------------------------------------------
+    |
+    | Stay on PHP serialization so existing admin sessions remain valid after
+    | the Laravel 13 upgrade. The mobile API uses bearer tokens, not this
+    | cookie. Switch to "json" only in a maintenance window, after admins
+    | can sign in again.
+    |
+    | Supported: "json", "php"
+    |
+    */
+
+    'serialization' => 'php',
+
 ];

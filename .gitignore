@@ -37,6 +37,7 @@ Thumbs.db
 # Native Android/iOS build artefacts (mobile)
 /mobile/android/.gradle
 /mobile/android/local.properties
+/mobile/android/gradle.properties
 /mobile/android/app/build
 /mobile/android/build
 /mobile/ios/build
@@ -45,4 +46,9 @@ Thumbs.db
 /mobile/**/*.apk
 /mobile/**/*.aab
 /mobile/**/*.ipa
+
+# Android signing keys (never commit)
+*.keystore
+*.jks
+/mobile/credentials/
 

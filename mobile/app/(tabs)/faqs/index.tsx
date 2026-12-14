@@ -55,7 +55,7 @@ export default function FaqsListScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
         <View style={styles.searchWrap}>
-          <SearchBar placeholder="Search FAQs, E-Library…" compact />
+          <SearchBar placeholder="Search FAQs, E-Library…" compact navigateScope="library" />
         </View>
       }
       refreshControl={

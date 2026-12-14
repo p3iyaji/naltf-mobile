@@ -13,6 +13,7 @@ import { faqsApi } from "@/lib/api/endpoints";
 import type { Faq } from "@/types/api";
 import { theme } from "@/constants/theme";
 import { stripHtml } from "@/lib/utils/text";
+import { BackToSearchBar } from "@/components/BackToSearchBar";
 
 export default function FaqDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -68,6 +69,7 @@ export default function FaqDetailScreen() {
         />
       }
     >
+      <BackToSearchBar />
       <Text style={styles.question}>{stripHtml(faq.question)}</Text>
       <Text style={styles.answer}>{stripHtml(faq.answer)}</Text>
     </ScrollView>

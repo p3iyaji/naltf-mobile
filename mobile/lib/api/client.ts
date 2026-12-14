@@ -110,4 +110,6 @@ export const api = {
     request<T>(path, { ...config, method: "POST", body: body ? JSON.stringify(body) : undefined }),
   put: <T>(path: string, body?: unknown, config?: RequestConfig) =>
     request<T>(path, { ...config, method: "PUT", body: body ? JSON.stringify(body) : undefined }),
+  delete: <T>(path: string, config?: RequestConfig) =>
+    request<T>(path, { ...config, method: "DELETE" }),
 };

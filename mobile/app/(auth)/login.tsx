@@ -12,15 +12,37 @@ import {
   Image,
   ScrollView,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, Link } from "expo-router";
 import { authApi } from "@/lib/api/endpoints";
 import { setToken, setStoredUser } from "@/store/auth";
 import { useAuthStore } from "@/store/useAuthStore";
 import { ApiError, getValidationMessage } from "@/lib/api/client";
 import { theme } from "@/constants/theme";
+import type { ApiResponse, AuthData, User } from "@/types/api";
+
+function pickLoginSession(res: ApiResponse<AuthData>): { token: string; user: User } | null {
+  const raw = res.data;
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const ext = raw as AuthData & { access_token?: string };
+  const token =
+    typeof ext.token === "string" && ext.token.trim() !== ""
+      ? ext.token.trim()
+      : typeof ext.access_token === "string" && ext.access_token.trim() !== ""
+        ? ext.access_token.trim()
+        : "";
+  const user = ext.user;
+  if (!token || !user || typeof user !== "object") {
+    return null;
+  }
+  return { token, user };
+}
 
 export default function LoginScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const setUser = useAuthStore((s) => s.setUser);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,20 +56,32 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       const res = await authApi.login(email.trim(), password);
-      if (res.data?.token && res.data?.user) {
+      const session = pickLoginSession(res);
+      if (session) {
         try {
-          await setToken(res.data.token);
-          await setStoredUser(res.data.user);
+          await setToken(session.token);
+          await setStoredUser(session.user);
         } catch (storageError) {
           const msg = storageError instanceof Error ? storageError.message : "Storage failed";
-          Alert.alert("Error", `Login succeeded but saving credentials failed: ${msg}. Try again or use the web app.`);
+          Alert.alert(
+            "Could not save session",
+            `Your sign-in worked, but saving credentials on this device failed: ${msg}. Try again or use the web app.`
+          );
           setLoading(false);
           return;
         }
-        setUser(res.data.user);
+        setUser(session.user);
         router.replace("/(tabs)");
       } else {
-        Alert.alert("Error", res.message ?? "Login failed.");
+        const apiOk = res.status === true || res.success === true;
+        if (apiOk) {
+          Alert.alert(
+            "Could not complete sign-in",
+            "The server responded without a usable token or profile. Please try again, or contact support if this continues."
+          );
+        } else {
+          Alert.alert("Sign-in failed", res.message ?? "Login failed.");
+        }
       }
     } catch (e) {
       const fallback =
@@ -59,7 +93,7 @@ export default function LoginScreen() {
         msg.toLowerCase().includes("network") || msg.toLowerCase().includes("fetch")
           ? " On Android, ensure the API URL is reachable (not localhost) and that HTTP is allowed for this build."
           : "";
-      Alert.alert("Error", msg + hint);
+      Alert.alert("Sign-in failed", msg + hint);
     } finally {
       setLoading(false);
     }
@@ -71,18 +105,20 @@ export default function LoginScreen() {
       style={styles.container}
     >
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: 48 + insets.top, paddingBottom: 48 + insets.bottom },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.inner}>
           <View style={styles.headerContainer}>
             <Image
-              source={require("@/assets/naltf-logo.png")}
+              source={require("@/assets/app-logo-display.png")}
               style={styles.logo}
               resizeMode="contain"
             />
-            <Text style={styles.title}>NALTF mobile</Text>
             <Text style={styles.subtitle}>Sign in to your account</Text>
           </View>
 
@@ -154,8 +190,8 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   logo: {
-    width: 80,
-    height: 80,
+    width: 160,
+    height: 160,
     marginBottom: 16,
   },
   title: {

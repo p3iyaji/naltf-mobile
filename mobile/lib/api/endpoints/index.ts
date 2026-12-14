@@ -9,3 +9,4 @@ export { faqsApi } from "./faqs";
 export { searchApi } from "./search";
 export { billTrackerApi } from "./billtracker";
 export { newsApi } from "./news";
+export { contentApi } from "./content";

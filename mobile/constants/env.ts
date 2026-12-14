@@ -2,12 +2,18 @@ import { Platform } from "react-native";
 
 /**
  * API and app configuration.
+ * php artisan serve --host=192.168.1.102 --port=8000
  * Set EXPO_PUBLIC_API_BASE in .env or app.config.js for different environments.
  * - Android emulator: we auto-replace localhost with 10.0.2.2 (host loopback) so the emulator can reach your dev server.
  * - Physical Android device: set EXPO_PUBLIC_API_BASE to your machine's LAN IP (e.g. http://192.168.1.x:8000/api).
  * - EAS builds: set EXPO_PUBLIC_API_BASE in eas.json env or EAS dashboard.
  */
-const envBase = process.env.EXPO_PUBLIC_API_BASE ?? "https://mobileapi.realpayglobal.co.uk/api";
+//
+const envBase =
+  process.env.EXPO_PUBLIC_API_BASE ??
+  process.env.BASE_URL ??
+  "https://naltf.com/mobile/public/api";
+
 // On Android, localhost is the device/emulator; use 10.0.2.2 so the emulator reaches the host machine.
 const API_BASE =
   Platform.OS === "android" &&
@@ -22,6 +28,31 @@ export const config = {
 
 export const getApiUrl = (path: string) =>
   `${config.apiBaseUrl}/${config.apiVersion}${path.startsWith("/") ? path : `/${path}`}`;
+
+export type PhysicalLibraryItemsUrlOptions = {
+  /** Barcode lookup. */
+  externalId?: string;
+};
+
+export function getPhysicalLibraryItemsUrl(
+  page = 1,
+  perPage = 30,
+  options?: PhysicalLibraryItemsUrlOptions,
+): string {
+  const u = new URL(getApiUrl("/physical-library/items"));
+  u.searchParams.set("_page", String(page));
+  u.searchParams.set("_per_page", String(perPage));
+  const ext = options?.externalId?.trim();
+  if (ext) {
+    u.searchParams.set("external_id", ext);
+  }
+  return u.toString();
+}
+
+/** Request headers for the Laravel proxy endpoint. */
+export const physicalLibraryItemsHeaders: Record<string, string> = {
+  Accept: "application/json",
+};
 
 /** API base URL without /api path (for assets like /storage/...). */
 const apiOrigin =

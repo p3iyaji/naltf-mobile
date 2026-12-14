@@ -21,6 +21,7 @@ export default function ELibraryLayout() {
       <Stack.Screen name="categories" options={{ headerShown: false }} />
       <Stack.Screen name="resources" options={{ headerShown: false }} />
       <Stack.Screen name="reading-list" options={{ title: "Reading List" }} />
+      <Stack.Screen name="library-visit" options={{ title: "Visit the library" }} />
     </Stack>
   );
 }

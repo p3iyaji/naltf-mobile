@@ -12,6 +12,7 @@ import {
   ScrollView,
   Image,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, Link } from "expo-router";
 import { authApi } from "@/lib/api/endpoints";
 import { setToken, setStoredUser } from "@/store/auth";
@@ -21,6 +22,7 @@ import { theme } from "@/constants/theme";
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const setUser = useAuthStore((s) => s.setUser);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -72,19 +74,21 @@ export default function RegisterScreen() {
       style={styles.container}
     >
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: 48 + insets.top, paddingBottom: 48 + insets.bottom },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.inner}>
           <View style={styles.headerContainer}>
           <Image
-            source={require("@/assets/naltf-logo.png")}
+            source={require("@/assets/app-logo-display.png")}
             style={styles.logo}
             resizeMode="contain"
           />
-          <Text style={styles.title}>NALTF mobile</Text>
-          <Text style={styles.subtitle}>Sign in to your account</Text>
+          <Text style={styles.subtitle}>Create your account</Text>
         </View>
           <TextInput
             style={styles.input}
@@ -170,8 +174,8 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   logo: {
-    width: 80,
-    height: 80,
+    width: 160,
+    height: 160,
     alignSelf: "center",
     marginBottom: 16,
   },

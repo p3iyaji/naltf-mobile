@@ -7,18 +7,19 @@ import {
   ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
-  Linking,
   Alert,
 } from "react-native";
 import { getScrollContainerStyle } from "@/constants/screen";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { resourcesApi } from "@/lib/api/endpoints";
 import type { Resource } from "@/types/api";
 import { theme } from "@/constants/theme";
 import { stripHtml } from "@/lib/utils/text";
+import { BackToSearchBar } from "@/components/BackToSearchBar";
 
 export default function ResourceDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, fromSearch } = useLocalSearchParams<{ id: string; fromSearch?: string | string[] }>();
+  const router = useRouter();
   const [resource, setResource] = useState<Resource | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -40,22 +41,30 @@ export default function ResourceDetailScreen() {
     load();
   }, [id]);
 
-  const openFile = async () => {
+  const fromSearchFlag =
+    fromSearch === "1" ||
+    fromSearch === "true" ||
+    (Array.isArray(fromSearch) && (fromSearch[0] === "1" || fromSearch[0] === "true"));
+  const previewExtras = fromSearchFlag ? { fromSearch: "1" as const } : {};
+
+  const previewFile = async () => {
     const r = resource;
     if (!r) return;
     const url = r.file ?? null;
     if (url) {
-      const can = await Linking.canOpenURL(url);
-      if (can) Linking.openURL(url);
-      else Alert.alert("Error", "Cannot open this file.");
+      router.push({
+        pathname: "/(tabs)/e-library/resources/preview",
+        params: { url, title: stripHtml(r.title), resourceId: String(r.id), ...previewExtras },
+      });
     } else if (r.file_accessible === false && r.can_fetch_file) {
       try {
         const fileRes = await resourcesApi.getFile(id!);
         const fileUrl = fileRes.file_url ?? (fileRes as { data?: { file_url?: string } }).data?.file_url;
         if (fileUrl) {
-          const can = await Linking.canOpenURL(fileUrl);
-          if (can) Linking.openURL(fileUrl);
-          else Alert.alert("Error", "Cannot open this file.");
+          router.push({
+            pathname: "/(tabs)/e-library/resources/preview",
+            params: { url: fileUrl, title: stripHtml(r.title), resourceId: String(r.id), ...previewExtras },
+          });
         } else {
           Alert.alert("Not available", "File is not available for this resource.");
         }
@@ -100,6 +109,7 @@ export default function ResourceDetailScreen() {
         />
       }
     >
+      <BackToSearchBar />
       <Text style={styles.title}>{stripHtml(resource.title)}</Text>
 
       {resource.authors ? (
@@ -118,7 +128,7 @@ export default function ResourceDetailScreen() {
         <>
           <Text style={styles.label}>Publication</Text>
           <Text style={styles.value}>
-            {resource.date_of_publication || resource.year_of_publication}
+            {String(resource.date_of_publication || resource.year_of_publication)}
           </Text>
         </>
       ) : null}
@@ -140,11 +150,11 @@ export default function ResourceDetailScreen() {
       ) : null}
 
       {hasFile && (
-        <TouchableOpacity style={styles.fileButton} onPress={openFile}>
-          <Text style={styles.fileButtonText}>Open / Download file</Text>
+        <TouchableOpacity style={styles.fileButton} onPress={previewFile}>
+          <Text style={styles.fileButtonText}>Preview resource</Text>
         </TouchableOpacity>
       )}
-      {resource.is_restricted && !resource.file_accessible && (
+      {!!resource.is_restricted && !resource.file_accessible && (
         <Text style={styles.restricted}>Sign in to access this file.</Text>
       )}
     </ScrollView>

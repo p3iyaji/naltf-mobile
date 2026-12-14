@@ -4,8 +4,8 @@ namespace App\Http\Controllers\API\BillTracker;
 
 use App\Http\Controllers\Controller;
 use App\Services\BillTrackerService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class MemberController extends Controller
 {
@@ -30,7 +30,7 @@ class MemberController extends Controller
             'success' => true,
             'data' => $members,
             'count' => count($members),
-            'filters_applied' => $filters
+            'filters_applied' => $filters,
         ]);
     }
 
@@ -41,16 +41,16 @@ class MemberController extends Controller
     {
         $member = $this->billTracker->getMemberById($id);
 
-        if (!$member) {
+        if (! $member) {
             return response()->json([
                 'success' => false,
-                'message' => 'Member not found'
+                'message' => 'Member not found',
             ], 404);
         }
 
         return response()->json([
             'success' => true,
-            'data' => $member
+            'data' => $member,
         ]);
     }
 
@@ -65,7 +65,7 @@ class MemberController extends Controller
             'success' => true,
             'state' => $state,
             'data' => $members,
-            'count' => count($members)
+            'count' => count($members),
         ]);
     }
 
@@ -80,7 +80,7 @@ class MemberController extends Controller
             'success' => true,
             'party' => $party,
             'data' => $members,
-            'count' => count($members)
+            'count' => count($members),
         ]);
     }
 
@@ -95,7 +95,19 @@ class MemberController extends Controller
             'success' => true,
             'chamber' => $chamber,
             'data' => $members,
-            'count' => count($members)
+            'count' => count($members),
+        ]);
+    }
+
+    public function byName($name): JsonResponse
+    {
+        $members = $this->billTracker->getMembers(['name' => $name]);
+
+        return response()->json([
+            'success' => true,
+            'name' => $name,
+            'data' => $members,
+            'count' => count($members),
         ]);
     }
 }

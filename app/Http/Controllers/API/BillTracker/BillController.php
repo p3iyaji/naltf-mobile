@@ -21,10 +21,36 @@ class BillController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->only(['status', 'source', 'number', 'sponsorName']);
+        $filters = array_filter(
+            $request->only(['status', 'source', 'number', 'sponsorName']),
+            static fn ($v) => $v !== null && $v !== ''
+        );
+        foreach (['status', 'source'] as $key) {
+            if (isset($filters[$key]) && is_string($filters[$key]) && strcasecmp(trim($filters[$key]), 'all') === 0) {
+                unset($filters[$key]);
+            }
+        }
         $pagination = $request->only(['limit', 'page']);
+        // Upstream BillTracker often returns an empty list when pagination is omitted entirely.
+        if ($pagination === [] || (! isset($pagination['limit']) && ! isset($pagination['page']))) {
+            $pagination['limit'] = 500;
+            $pagination['page'] = 1;
+        }
 
         $bills = $this->billTracker->getBills($filters, $pagination);
+
+        // Large HTML summaries from upstream can blow PHP memory when logging + JSON encoding.
+        foreach ($bills as $i => $bill) {
+            if (! is_array($bill)) {
+                continue;
+            }
+            foreach (['summary', 'description', 'content', 'body'] as $k) {
+                if (isset($bill[$k]) && is_string($bill[$k]) && strlen($bill[$k]) > 6000) {
+                    $bill[$k] = substr($bill[$k], 0, 6000).'…';
+                }
+            }
+            $bills[$i] = $bill;
+        }
 
         return response()->json([
             'success' => true,
